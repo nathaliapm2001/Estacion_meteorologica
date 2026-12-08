@@ -11,7 +11,15 @@ DESCRIPCION_TIEMPO = {
 
 #Funcion para normalizar texto
 def normalizar_ciudades(texto):
-    """ Recibe nombre separados por comas y devuelve una lista limpia sin duplicados """
+    """
+    Limpia los nombres de ciudades y elimina vacios y duplicados
+
+    Arg:
+        texto: Cadena con nombres de ciudades separados por comas
+
+    Returns:
+        Una lista de ciudades en minúsculas y sin espacios 
+    """
     #separar por comas
     partes = texto.split(",")
     ciudades_limpias = []
@@ -27,6 +35,45 @@ def normalizar_ciudades(texto):
 
     return ciudades_limpias
 
+#Funcion de union de listas
+def combinar_ciudades(iniciales, adicionales, maximo):
+    """
+    Une las ciudades iniciales y adicionales sin repetirlas
 
-if __name__ == "__main__" : 
-   
+    Arg:
+        iniciales: Lista de ciudades de partida
+        adicionales: Lista de ciudades ya normalizadas
+        maximo: Número máximo de ciudades permitido.
+
+    Returns:
+        Una lista de ciudades en minúsculas limitada al máximo indicado.
+    """
+
+    nombres = []
+
+    #copiar las ciudades iniciales ne minusculas
+    for ciudad in iniciales:
+        nombres.append(ciudad.lower())
+
+    #recorre las ciudades del usuario
+    for ciudad in adicionales:
+        #verifica que noe xistan 
+        if ciudad not in nombres: 
+            #verefica la cantidad maxima 
+            if len(nombres) < maximo:
+                nombres.append(ciudad)
+
+    return nombres
+
+# MENU 
+if __name__ == "__main__":
+    texto_usuario = input("Añade ciudades separadas por comas: ")
+    ciudades_adicionales = normalizar_ciudades(texto_usuario)
+
+    print("Ciudades adicionales:", ciudades_adicionales)
+
+    nombres_ciudades = combinar_ciudades(
+        CIUDADES_INICIALES, ciudades_adicionales, MAX_CIUDADES
+    )
+
+    print("Ciudades que consultadas:", nombres_ciudades)
