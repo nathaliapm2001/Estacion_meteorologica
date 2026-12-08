@@ -1,3 +1,6 @@
+#importaciones 
+import requests
+
 #Constantes del programa
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
 URL_PREVISION = "https://api.open-meteo.com/v1/forecast"
@@ -65,6 +68,44 @@ def combinar_ciudades(iniciales, adicionales, maximo):
 
     return nombres
 
+#Funcion de busqueda de ciudades
+def buscar_ciudad(nombre):
+    """
+    Busca una ciudad en la API de localización
+
+    Arg:
+        nombre: Nombre de la ciudad que queremos buscar
+
+    Returns:
+        Un diccionario con los datos de la ciudad o None si falla
+    """
+    #servicio que queremos 
+    parametros ={"name" : nombre, "count" : 1 , "language" : "es"}
+
+    #enviar epticion a la API 
+    try:
+        #envía la consulta por internet y guarda la respuesta del servidor
+        respuesta = requests.get(
+            URL_GEOCODING,
+            params=parametros,
+            timeout=10
+        )
+    except requests.exceptions.RequestException:
+        return None
+
+    #comprobra si la peticion se arrealizado correctamente
+    if respuesta.status_code == 200:
+
+        #convertir el json a python
+        datos = respuesta.json()
+
+        #comprobar que exista la clave  y que la lista tenga algun dato
+        if "results" in datos and len(datos["results"]) > 0:
+            #selecciona la primera ciudad
+            return datos["results"][0]
+
+    return None
+
 # MENU 
 if __name__ == "__main__":
     texto_usuario = input("Añade ciudades separadas por comas: ")
@@ -77,3 +118,12 @@ if __name__ == "__main__":
     )
 
     print("Ciudades que consultadas:", nombres_ciudades)
+
+    ciudad_encontrada = buscar_ciudad("madrid")
+
+    if ciudad_encontrada is not None:
+        print("Nombre:", ciudad_encontrada["name"])
+        print("Latitud:", ciudad_encontrada["latitude"])
+        print("Longitud:", ciudad_encontrada["longitude"])
+    else:
+        print("AVISO: no se ha podido localizar Madrid.")
