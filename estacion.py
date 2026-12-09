@@ -106,24 +106,51 @@ def buscar_ciudad(nombre):
 
     return None
 
+#Funcion de prevision de coordenas 
+def descargar_prevision(latitud, longitud):
+    """
+    Consulta la prevision meteorlogia de unas coordenadas dadas
+
+    Arg:
+        lalitud: Latitud de la ciudad
+        longitud: longitud de la ciudad
+
+    Returns:
+        Un diccionario con la prevision o None si falla
+    """
+    #Parametros de la API para peirle informacion
+    parametros = {"latitude": latitud, "longitude": longitud, "daily": "weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum",
+                  "timezone" : "auto", "forecast_days": DIAS_PREVISION}
+
+    #Consultar a la API de prevision
+    try:
+        repuesta= requests.get(URL_PREVISION, params=parametros, timeout=10)
+    except requests.exceptions.RequestException:
+        return None
+    
+    #Si la peticion es correcta devolverla
+    if repuesta.status_code==200:
+        return repuesta.json()
+
+    return None
+
+
+
+
 # MENU 
 if __name__ == "__main__":
-    texto_usuario = input("Añade ciudades separadas por comas: ")
-    ciudades_adicionales = normalizar_ciudades(texto_usuario)
-
-    print("Ciudades adicionales:", ciudades_adicionales)
-
-    nombres_ciudades = combinar_ciudades(
-        CIUDADES_INICIALES, ciudades_adicionales, MAX_CIUDADES
-    )
-
-    print("Ciudades que consultadas:", nombres_ciudades)
 
     ciudad_encontrada = buscar_ciudad("madrid")
 
     if ciudad_encontrada is not None:
-        print("Nombre:", ciudad_encontrada["name"])
-        print("Latitud:", ciudad_encontrada["latitude"])
-        print("Longitud:", ciudad_encontrada["longitude"])
+        prevision = descargar_prevision(
+            ciudad_encontrada["latitude"],
+            ciudad_encontrada["longitude"]
+        )
+
+        if prevision is not None:
+            print("Datos diarios:", prevision["daily"])
+        else:
+            print("Error no se ha podido descargar la previsións")
     else:
-        print("AVISO: no se ha podido localizar Madrid.")
+        print("error no se ha podido localizar Madrid")
