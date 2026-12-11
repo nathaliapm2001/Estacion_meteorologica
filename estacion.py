@@ -149,6 +149,7 @@ def formatear_fecha(fecha_iso):
 
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 
+#Funcion de contruccion de ficha
 def construir_ficha(ciudad, prevision):
     """
     Organiza los datos de una ciudad y su prevision
@@ -180,6 +181,27 @@ def construir_ficha(ciudad, prevision):
         ficha["dias"].append(dia)
 
     return ficha
+
+#Funcion de temperatura media
+def temperatura_media(ficha):
+    """
+    Calcula la temperatura media de los dias de una ficha
+
+    Arg:
+        ficha: diccionario de una cudad con sus dias de prevision
+
+    Returns:
+        La temperatura media redondeada a 1 decimal
+    """
+    suma = 0
+
+    for dia in ficha["dia"]:
+        media_dia = (dia["tmax"] + dia["tmin"]) / 2
+        suma = suma + media_dia
+
+    media = suma / len(ficha["dias"])
+
+    return round(media, 1)
 
 
 # MENU 
