@@ -246,6 +246,27 @@ def lluvia_total(ficha):
     return round(total, 1)
     
 
+#Funcion de dia mas lluvioso
+def dia_mas_lluvioso(ficha):
+    """
+    Busca el dia con ma slluvia de la semana
+
+    Arg: 
+        ficha:diccionario d euna ciudad con sus dias de prevision
+
+    Returns:
+        Una tupla con la fecha y la cantidad de lluvia del dia
+    """
+
+    fecha = ficha["dias"[0]["fecha"]]
+    lluvia = ficha["dias"][0]["lluvia"]
+
+    for dia in ficha["dias"]:
+        if dia["lluvia"] > lluvia:
+            fecha = dia["fecha"]
+            lluvia = dia["lluvia"]
+
+    return fecha, lluvia
 
 # MENU 
 if __name__ == "__main__":
