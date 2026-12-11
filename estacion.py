@@ -134,8 +134,20 @@ def descargar_prevision(latitud, longitud):
 
     return None
 
+#Funcion de formateo de fechas
+def formatear_fecha(fecha_iso):
+    """
+    Cambia una fecha de año-mes-dia a dia/mes/año
 
+    Arg:
+        fecha_iso: Fecha en formato año-mes-dia
 
+    Returns: 
+        La fecha en formato dia/mes/año
+    """
+    partes = fecha_iso.split("-")
+
+    return partes[2] + "/" + partes[1] + "/" + partes[0]
 
 # MENU 
 if __name__ == "__main__":
@@ -149,7 +161,11 @@ if __name__ == "__main__":
         )
 
         if prevision is not None:
-            print("Datos diarios:", prevision["daily"])
+            fecha_original = prevision["daily"]["time"][0]
+            fecha_formateada = formatear_fecha(fecha_original)
+
+            print("Fecha original:", fecha_original)
+            print("Fecha formateada:", fecha_formateada)
         else:
             print("Error no se ha podido descargar la previsións")
     else:
