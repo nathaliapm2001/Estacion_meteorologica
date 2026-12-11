@@ -149,6 +149,39 @@ def formatear_fecha(fecha_iso):
 
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 
+def construir_ficha(ciudad, prevision):
+    """
+    Organiza los datos de una ciudad y su prevision
+
+    Arg:
+        ciudad: Diccionario con los datos de la ciudad
+        prevision: Dicccionario con l aprevision meteorologica
+
+    Returns:
+        Un diccionario con los datos generales y los dias de prevision
+    """
+
+    ficha ={ "nombre": ciudad["name"], 
+            "pais": ciudad.get("country", "Desconocido"),
+            "region": ciudad.get("admin1" , ""), 
+            "coordenadas": (round(ciudad["latitude"] , 2),
+            round(ciudad["longitude"], 2) ), 
+            "dias": []}
+
+    datos_diarios = prevision["daily"]
+
+    for i in range(len(datos_diarios["time"])):
+        dia ={ "fecha": formatear_fecha(datos_diarios["time"][i]),
+              "tmax": datos_diarios["temperature_2m_max"][i],
+              "tmin": datos_diarios["temperature_2m_min"][i],
+              "lluvia": datos_diarios["precipitation_sum"][i],
+              "tiempo": DESCRIPCION_TIEMPO.get( datos_diarios["weather_code"][i], "sin descripcion" )}
+
+        ficha["dias"].append(dia)
+
+    return ficha
+
+
 # MENU 
 if __name__ == "__main__":
 
@@ -161,11 +194,16 @@ if __name__ == "__main__":
         )
 
         if prevision is not None:
-            fecha_original = prevision["daily"]["time"][0]
-            fecha_formateada = formatear_fecha(fecha_original)
+            ficha = construir_ficha(ciudad_encontrada, prevision)
 
-            print("Fecha original:", fecha_original)
-            print("Fecha formateada:", fecha_formateada)
+            print("Ciudad:", ficha["nombre"])
+            print("País:", ficha["pais"])
+            print("Región:", ficha["region"])
+            print("Coordenadas:", ficha["coordenadas"])
+            print("Número de días:", len(ficha["dias"]))
+
+            for dia in ficha["dias"]:
+                print(dia)
         else:
             print("Error no se ha podido descargar la previsións")
     else:
