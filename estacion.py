@@ -203,6 +203,28 @@ def temperatura_media(ficha):
 
     return round(media, 1)
 
+#Funcion de extremos de temperaturas
+def extremos_semana(ficha):
+    """
+    Busca las temperaturas minima y maxima de la semana
+
+    Arg:
+        ficha: diccionario de una ciudad con sus dias de prevision
+
+    Returns :
+        Una tupla con la minima mas baja y la maxima mas alta
+    """
+    minima = ficha["dias"][0]["tmin"]
+    maxima = ficha["dias"][0]["tmax"]
+
+    for dia in ficha["dias"]:
+        if dia["tmin"] < minima:
+            minima= dia["tmin"]
+
+        if dia["tmax"] > maxima:
+            maxima = dia["tmax"]
+
+    return minima,maxima
 
 # MENU 
 if __name__ == "__main__":
@@ -218,11 +240,13 @@ if __name__ == "__main__":
         if prevision is not None:
             ficha = construir_ficha(ciudad_encontrada, prevision)
 
-            print("Ciudad:", ficha["nombre"])
-            print("País:", ficha["pais"])
-            print("Región:", ficha["region"])
-            print("Coordenadas:", ficha["coordenadas"])
-            print("Número de días:", len(ficha["dias"]))
+            print("Temperatura media:", temperatura_media(ficha), "°C")
+
+            minima, maxima = extremos_semana(ficha)
+            print("Mínima de la semana:", minima, "°C")
+            print("Máxima de la semana:", maxima, "°C")
+
+            #print("Lluvia total:", lluvia_total(ficha), "mm")
 
             for dia in ficha["dias"]:
                 print(dia)
