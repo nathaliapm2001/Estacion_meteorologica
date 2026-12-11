@@ -145,8 +145,10 @@ def formatear_fecha(fecha_iso):
     Returns: 
         La fecha en formato dia/mes/año
     """
+    #separa la fecha por los -
     partes = fecha_iso.split("-")
 
+    #retorna la nfecha reconstruida en una cadena con / 
     return partes[2] + "/" + partes[1] + "/" + partes[0]
 
 #Funcion de contruccion de ficha
@@ -156,12 +158,12 @@ def construir_ficha(ciudad, prevision):
 
     Arg:
         ciudad: Diccionario con los datos de la ciudad
-        prevision: Dicccionario con l aprevision meteorologica
+        prevision: Dicccionario con la prevision meteorologica
 
     Returns:
         Un diccionario con los datos generales y los dias de prevision
     """
-
+    #Creacion de la ficha 
     ficha ={ "nombre": ciudad["name"], 
             "pais": ciudad.get("country", "Desconocido"),
             "region": ciudad.get("admin1" , ""), 
@@ -169,9 +171,12 @@ def construir_ficha(ciudad, prevision):
             round(ciudad["longitude"], 2) ), 
             "dias": []}
 
+    #obtenemos el diccionario de datos diarios
     datos_diarios = prevision["daily"]
 
+    #recorre las fechas 
     for i in range(len(datos_diarios["time"])):
+        #crea un diccionario de dia
         dia ={ "fecha": formatear_fecha(datos_diarios["time"][i]),
               "tmax": datos_diarios["temperature_2m_max"][i],
               "tmin": datos_diarios["temperature_2m_min"][i],
@@ -195,10 +200,15 @@ def temperatura_media(ficha):
     """
     suma = 0
 
+    #recorre la ficha
     for dia in ficha["dias"]:
+        
+        #calcula la media entre la maxima y minima del dia
         media_dia = (dia["tmax"] + dia["tmin"]) / 2
+        #añade la media al acumuladors
         suma = suma + media_dia
 
+    #division del total entre le numero de dias
     media = suma / len(ficha["dias"])
 
     return round(media, 1)
@@ -214,13 +224,18 @@ def extremos_semana(ficha):
     Returns :
         Una tupla con la minima mas baja y la maxima mas alta
     """
+    #tomamos las tmperaturas del primer dia
     minima = ficha["dias"][0]["tmin"]
     maxima = ficha["dias"][0]["tmax"]
 
+    #recorre la ficha 
     for dia in ficha["dias"]:
+
+        #Si encuentra una minima mas baja actualizala
         if dia["tmin"] < minima:
             minima= dia["tmin"]
 
+        #si encunetra una maxima mas alt aactualizala
         if dia["tmax"] > maxima:
             maxima = dia["tmax"]
 
@@ -240,12 +255,14 @@ def lluvia_total(ficha):
 
     total = 0
 
+    #recorre cada dia 
     for dia in ficha["dias"]:
+
+        #añade la lluvia del dia
         total = total + dia["lluvia"]
 
     return round(total, 1)
     
-
 #Funcion de dia mas lluvioso
 def dia_mas_lluvioso(ficha):
     """
@@ -258,15 +275,22 @@ def dia_mas_lluvioso(ficha):
         Una tupla con la fecha y la cantidad de lluvia del dia
     """
 
+    #guardamos la fecha y la lluvia del dia 1
     fecha = ficha["dias"[0]["fecha"]]
     lluvia = ficha["dias"][0]["lluvia"]
 
+    #recorremos los dias
     for dia in ficha["dias"]:
+
+        #si encontramos uno con ma slluvia actualizamos los datos
         if dia["lluvia"] > lluvia:
             fecha = dia["fecha"]
             lluvia = dia["lluvia"]
 
     return fecha, lluvia
+
+
+
 
 # MENU 
 if __name__ == "__main__":
