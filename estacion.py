@@ -195,7 +195,7 @@ def temperatura_media(ficha):
     """
     suma = 0
 
-    for dia in ficha["dia"]:
+    for dia in ficha["dias"]:
         media_dia = (dia["tmax"] + dia["tmin"]) / 2
         suma = suma + media_dia
 
@@ -226,6 +226,27 @@ def extremos_semana(ficha):
 
     return minima,maxima
 
+#Funcion de lluvia total semanal
+def lluvia_total(ficha):
+    """
+    Suma la lluvia acumulada durante la semana
+
+    Arg: 
+        ficha: Diccionario de una ciudad con sus dias de prevision
+
+    Returns:
+        La lluvia total en milimetros redondeada a un decimal
+    """
+
+    total = 0
+
+    for dia in ficha["dias"]:
+        total = total + dia["lluvia"]
+
+    return round(total, 1)
+    
+
+
 # MENU 
 if __name__ == "__main__":
 
@@ -245,8 +266,7 @@ if __name__ == "__main__":
             minima, maxima = extremos_semana(ficha)
             print("Mínima de la semana:", minima, "°C")
             print("Máxima de la semana:", maxima, "°C")
-
-            #print("Lluvia total:", lluvia_total(ficha), "mm")
+            print("Lluvia total:", lluvia_total(ficha), "mm")
 
             for dia in ficha["dias"]:
                 print(dia)
