@@ -397,7 +397,18 @@ def mostrar_resultados(ciudades, no_encontradas):
     print("Ciudades obtenidas:", len(ciudades))
     print("Ciudades no encontradas:", no_encontradas)
 
+# Funcion principal del programa
+def main():
+    """
+    Controla la ejecución del programa
+    
+    """
 
+    nombres_ciudades = pedir_ciudades()
+
+    ciudades, no_encontradas = obtener_fichas(nombres_ciudades)
+
+    mostrar_resultados(ciudades, no_encontradas)
 
 # MENU 
 if __name__ == "__main__":
