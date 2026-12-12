@@ -387,6 +387,7 @@ def color_temperatura(temperatura):
         return "green"
     else:
         return "deepskyblue"
+
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
     """
