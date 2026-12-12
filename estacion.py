@@ -355,45 +355,51 @@ def obtener_fichas(nombres_ciudades):
 
     return ciudades, no_encontradas
 
+#Funcion para mostrar los resultados
+def mostrar_resultados(ciudades, no_encontradas):
+    """
+    Muestra las ciudades obtenidas y las no encontradas
+
+    Arg:
+     ciudades: lista de fichas meterologicas
+     no_encontradas: lista de ciudades no obtenidas
+
+    Returns:
+        None
+    """
+
+    # mostrar las ciudades no encontradas
+    for nombre in no_encontradas:
+        print("AVISO: No se ha podido obtener la previsión de", nombre)
+
+    # omprobar que tenemos ciudades
+    if len(ciudades) == 0:
+        print("ERROR: No se ha obtenido ninguna ciudad.")
+        return
+
+    # mostrar las fichas obtenidas
+    for ficha in ciudades:
+
+        print("Ciudad:", ficha["nombre"])
+        print("Temperatura media:", temperatura_media(ficha), "°C")
+
+        minima, maxima = extremos_semana(ficha)
+
+        print("Mínima:", minima, "°C")
+        print("Máxima:", maxima, "°C")
+        print("Lluvia total:", lluvia_total(ficha), "mm")
+
+        fecha, lluvia = dia_mas_lluvioso(ficha)
+
+        print("Día más lluvioso:", fecha, "-", lluvia, "mm")
+        print("<----------------------------------------->")
+
+    print("Ciudades obtenidas:", len(ciudades))
+    print("Ciudades no encontradas:", no_encontradas)
+
+
 
 # MENU 
 if __name__ == "__main__":
 
-   # ciudad_encontrada = buscar_ciudad("madrid")
-
-    #if ciudad_encontrada is not None:
-        #prevision = descargar_prevision(
-       #     ciudad_encontrada["latitude"],
-         #   ciudad_encontrada["longitude"]
-        #)
-
-        #if prevision is not None:
-          #  ficha = construir_ficha(ciudad_encontrada, prevision)
-
-           # print("Temperatura media:", temperatura_media(ficha), "°C")
-
-            #minima, maxima = extremos_semana(ficha)
-            #print("Mínima de la semana:", minima, "°C")
-            #print("Máxima de la semana:", maxima, "°C")
-            #print("Lluvia total:", lluvia_total(ficha), "mm")
-
-            #for dia in ficha["dias"]:
-         #       print(dia)
-        #else:
-          #  print("Error no se ha podido descargar la previsións")
-    #else:
-     #   print("error no se ha podido localizar Madrid")
-
-    texto_usuario = input("Añade ciudades separadas por comas: ")
-    ciudades_adicionales = normalizar_ciudades(texto_usuario)
-
-    print("Ciudades adicionales:", ciudades_adicionales)
-
-    nombres_ciudades = combinar_ciudades(
-        CIUDADES_INICIALES, ciudades_adicionales, MAX_CIUDADES
-    )
-
-    print("Ciudades que consultaremos:", nombres_ciudades)
-    
-    ciudades = []
-    no_encontradas = []
+  main()
