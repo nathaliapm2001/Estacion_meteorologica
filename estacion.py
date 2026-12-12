@@ -1,3 +1,20 @@
+"""
+Estación meteorologica.
+
+Programa que consulta la previsión meteorológica de varias ciudades
+durante siete días mediante la API de Open-Meteo.
+
+Permite añadir ciudades, calcular temperaturas medias, máximas,
+mínimas y precipitaciones acumuladas.
+
+Realiza búsquedas de días según el estado del tiempo, agrupa las
+fechas por descripción y genera un ranking de ciudades por temperatura.
+
+Muestra un resumen final y genera dos gráficas utilizando Matplotlib,
+que se guardan en formato PNG.
+"""
+
+
 #importaciones 
 import requests
 import matplotlib.pyplot as plt
@@ -778,7 +795,6 @@ def main():
 
         # mostrar las graficas
         plt.show()
-
 
 # MENU 
 if __name__ == "__main__":
