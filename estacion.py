@@ -1,5 +1,7 @@
 #importaciones 
 import requests
+import requests
+import matplotlib.pyplot as plt
 
 #Constantes del programa
 URL_GEOCODING = "https://geocoding-api.open-meteo.com/v1/search"
@@ -363,6 +365,28 @@ def buscar_dias(ficha, texto):
 
     return hay_resultados, encontrados
 
+#Funcion para asignar un color segun temperatura
+def color_temperatura(temperatura):
+    """
+    Asigna un color segun el valor de la temperatura
+
+    Arg:
+        temperatura: Temperatura media de la ciudad
+
+    Returns:
+        Una cadena con el nombre del color
+    """
+
+    if temperatura >= 30:
+        return "red"
+
+    elif temperatura >= 20:
+        return "orange"
+
+    elif temperatura >= 10:
+        return "green"
+    else:
+        return "deepskyblue"
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
     """
@@ -429,6 +453,144 @@ def obtener_fichas(nombres_ciudades):
 
     return ciudades, no_encontradas
 
+#Funcion para mostrar las ciudades no encontradas
+def mostrar_avisos(no_encontradas):
+    """
+    Muestra un aviso por cada ciudad que no se ha podido obtener
+
+    Arg:
+        no_encontradas: Lista de ciudades no obtenidas
+
+    Returns:
+        None
+    """
+
+    # recorrer las ciudades no encontradas
+    for nombre in no_encontradas:
+        print("AVISO: No se ha podido obtener la previsión de", nombre)
+
+# Funcion para mostrar el ranking de ciudades
+def mostrar_ranking(ciudades_ordenadas):
+    """
+    Muestra las ciudades ordenadas por temperatura media
+
+    Arg:
+        ciudades_ordenadas: Lista de fichas ordenadas por temperatura
+
+    Returns:
+        None
+    """
+
+    print("\nRANKING DE TEMPERATURAS")
+
+    posicion = 1
+
+    # recorre las ciudades ordenadas
+    for ficha in ciudades_ordenadas:
+
+        # obtener los datos meteorologicos
+        media = temperatura_media(ficha)
+        minima, maxima = extremos_semana(ficha)
+        lluvia = lluvia_total(ficha)
+
+        # mostrar los datos de cada ciudad
+        print(posicion, ficha["nombre"].ljust(25),
+              "Media:", media, "°C",
+              "| Mínima:", minima, "°C",
+              "| Máxima:", maxima, "°C",
+              "| Lluvia:", lluvia, "mm")
+
+        posicion += 1
+
+# Funcion para mostrar la busqueda de dias
+def mostrar_busqueda(ciudad_calida):
+    """
+    Pide una descripcion del tiempo y muestra los días encontrados
+
+    Arg:
+        ciudad_calida: Ficha de la ciudad con mayor temperatura media
+
+    Returns:
+        None
+    """
+
+    # pedir la descripcion al usuario
+    texto = input("Introduce el tiempo que quieres buscar: ").strip()
+
+    # buscar los dias que coinciden
+    hay_resultados, encontrados = buscar_dias(ciudad_calida, texto)
+
+    # mostrar los resultados de la busqueda
+    if hay_resultados:
+        print("\nDias encontrados en", ciudad_calida["nombre"])
+
+        for dia in encontrados:
+            print(dia["fecha"], dia["tiempo"])
+    else:
+        print("AVISO: No se han encontrado coincidencias.")
+
+# Funcion para mostrar las fechas agrupadas segun el tiempo
+def mostrar_agrupacion(ciudad_calida):
+    """
+    Muestra las fechas agrupadas segun el estado del tiempo
+
+    Arg:
+        ciudad_calida: Ficha de la ciudad con mayor temperatura media
+
+    Returns:
+        None
+    """
+
+    # agrupar las fechas segun el tiempo
+    grupos = agrupar_por_tiempo(ciudad_calida)
+
+    print("\nTiempo en", ciudad_calida["nombre"])
+
+    # recorrer el diccionario de agrupaciones
+    for tiempo in grupos:
+        print(tiempo, ":", ", ".join(grupos[tiempo]))
+
+# Funcion para mostrar el resumen final
+def mostrar_resumen(ciudades_ordenadas, no_encontradas):
+    """
+    Muestra el resumen de las ciudades consultadas, las más cálida, más fría y más lluviosa.
+
+    Arg:
+        ciudades_ordenadas: Lista de ciudades ordenadas por temperatura
+        no_encontradas: Lista de ciudades no obtenidas
+
+    Returns:
+        None
+    """
+
+    print("\nRESUMEN FINAL")
+
+    # mostrar las ciudades obtenidas y no encontradas
+    print("Ciudades obtenidas:", len(ciudades_ordenadas))
+    print("Ciudades no encontradas:", no_encontradas)
+
+    # obtener la ciudad mas calida y la mas fria
+    ciudad_calida = ciudades_ordenadas[0]
+    ciudad_fria = ciudades_ordenadas[-1]
+
+    # mostrar las temperaturas medias
+    print("Ciudad mas cálida:", ciudad_calida["nombre"],
+          temperatura_media(ciudad_calida), "°C")
+
+    print("Ciudad mas fría:", ciudad_fria["nombre"],
+          temperatura_media(ciudad_fria), "°C")
+
+    # obtener la ciudad con mayor lluvia acumulada
+    ciudad_lluviosa = max(ciudades_ordenadas, key=lluvia_total)
+
+    print("Ciudad mas lluviosa:", ciudad_lluviosa["nombre"],
+          lluvia_total(ciudad_lluviosa), "mm")
+
+    # obtener el dia mas lluvioso de esa ciudad
+    fecha, lluvia = dia_mas_lluvioso(ciudad_lluviosa)
+
+    print("Día más lluvioso:", fecha, "-", lluvia, "mm")
+
 #Funcion para mostrar los resultados
 def mostrar_resultados(ciudades, no_encontradas):
     """
@@ -443,52 +605,30 @@ def mostrar_resultados(ciudades, no_encontradas):
     """
 
     # mostrar las ciudades no encontradas
-    for nombre in no_encontradas:
-        print("AVISO: No se ha podido obtener la previsión de", nombre)
+    mostrar_avisos(no_encontradas)
 
-    # omprobar que tenemos ciudades
+    # comprobar que tenemos ciudades
     if len(ciudades) == 0:
         print("ERROR: No se ha obtenido ninguna ciudad.")
         return
 
-    # mostrar las fichas obtenidas
-    for ficha in ciudades:
-
-        print("Ciudad:", ficha["nombre"])
-        print("Temperatura media:", temperatura_media(ficha), "°C")
-
-        minima, maxima = extremos_semana(ficha)
-
-        print("Minima:", minima, "°C")
-        print("Maxima:", maxima, "°C")
-        print("Lluvia total:", lluvia_total(ficha), "mm")
-
-        fecha, lluvia = dia_mas_lluvioso(ficha)
-
-        print("Día más lluvioso:", fecha, "-", lluvia, "mm")
-        print("<----------------------------------------->")
-
-    print("Ciudades obtenidas: ", len(ciudades))
-    print("Ciudades no encontradas: ", no_encontradas)
-
-    # bbtener el ranking de ciudades
+     # obtener el ranking de ciudades
     ciudades_ordenadas = ranking(ciudades)
 
-    print("\nRANKING DE TEMPERATURAS")
-
-    for ficha in ciudades_ordenadas:
-        print(ficha["nombre"], temperatura_media(ficha), "°C")
+    # mostrar el ranking
+    mostrar_ranking(ciudades_ordenadas)
 
     # obtener la ciudad mas calida
     ciudad_calida = ciudades_ordenadas[0]
 
-    # agrupar las fechas segun el tiempo
-    grupos = agrupar_por_tiempo(ciudad_calida)
+    # mostrar la busqueda de dias
+    mostrar_busqueda(ciudad_calida)
 
-    print("\nTiempo en", ciudad_calida["nombre"])
+    # mostrar el resumen final
+    mostrar_resumen(ciudades_ordenadas, no_encontradas)
 
-    for tiempo in grupos:
-        print(tiempo, grupos[tiempo])
+    # mostrar las fechas agrupadas segun el tiempo
+    mostrar_agrupacion(ciudad_calida)
 
 # Funcion principal del programa
 def main():
