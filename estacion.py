@@ -289,6 +289,34 @@ def dia_mas_lluvioso(ficha):
 
     return fecha, lluvia
 
+#Funcion para agrupar las fechas segun el tiempo
+def agrupar_por_tiempo(ficha):
+    """
+    Agrupa las fechas según el estado del tiempo
+
+    Arg:
+        ficha: diccionario de una ciudad con sus dias de previsión
+
+    Returns:
+        Un diccionario con las descripciones del tiempo y sus correspondientes lista de fechas
+    """
+    grupos = {}
+
+    # recorrer los dias de la ficha
+    for dia in ficha["dias"]:
+
+        tiempo = dia["tiempo"]
+        fecha = dia["fecha"]
+
+        # comprobar si existe la clave
+        if tiempo not in grupos:
+            grupos[tiempo] = []
+
+        # agregar la fecha a la lista correspondiente
+        grupos[tiempo].append(fecha)
+
+    return grupos
+
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
     """
