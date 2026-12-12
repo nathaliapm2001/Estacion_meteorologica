@@ -289,7 +289,71 @@ def dia_mas_lluvioso(ficha):
 
     return fecha, lluvia
 
-#Funcion 
+#Funcion para pedir ciudades la usuario
+def pedir_ciudades():
+    """
+    Pide y prepara las ciudades que se van a consultar
+
+    Returns:
+
+        Una lista con los nombres de las ciudades
+
+    """
+    #Pedir las ciudades
+    texto_usuario = input("añade las ciudades separadas por comas: ")
+
+    #Limpiar el texto introducido
+    ciudades_adicionales = normalizar_ciudades(texto_usuario)
+
+    # Unir las ciudades iniciales y adicionales
+    nombres_ciudades = combinar_ciudades(CIUDADES_INICIALES, ciudades_adicionales, MAX_CIUDADES)
+
+    return nombres_ciudades
+
+# Funcion para obtener las fichas de las ciudades
+def obtener_fichas(nombres_ciudades):
+    """
+    Obtiene las fichas meteorologicas de las ciudades
+
+    Arg:
+        nombres_ciudades: Lista de ciudades que se van a consultar
+
+    Returns:
+        Una tupla con las fichas y las ciudades no encontradas
+    """
+
+    # Listas para almacenar los resultados
+    ciudades = []
+    no_encontradas = []
+
+    # Recorrer las ciudades
+    for nombre in nombres_ciudades:
+
+        # Buscar la ciudad
+        ciudad_encontrada = buscar_ciudad(nombre)
+
+        if ciudad_encontrada is not None:
+
+            # Descargar la prevision mediante las coordenadas
+            prevision = descargar_prevision(
+                ciudad_encontrada["latitude"],
+                ciudad_encontrada["longitude"]
+            )
+
+            # Comprobar que tenemos la prevision
+            if prevision is not None:
+
+                # Crear y guardar la ficha
+                ficha = construir_ficha(ciudad_encontrada, prevision)
+                ciudades.append(ficha)
+
+            else:
+                no_encontradas.append(nombre)
+
+        else:
+            no_encontradas.append(nombre)
+
+    return ciudades, no_encontradas
 
 
 # MENU 
