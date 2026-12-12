@@ -276,7 +276,7 @@ def dia_mas_lluvioso(ficha):
     """
 
     #guardamos la fecha y la lluvia del dia 1
-    fecha = ficha["dias"[0]["fecha"]]
+    fecha = ficha["dias"][0]["fecha"]
     lluvia = ficha["dias"][0]["lluvia"]
 
     #recorremos los dias
@@ -401,7 +401,7 @@ def mostrar_resultados(ciudades, no_encontradas):
 def main():
     """
     Controla la ejecución del programa
-    
+
     """
 
     nombres_ciudades = pedir_ciudades()
