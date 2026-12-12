@@ -336,6 +336,33 @@ def ranking(ciudades):
 
     return ciudades_ordenadas
 
+#Funcion para buscar dias 
+def buscar_dias(ficha, texto):
+    """
+    Busca los días por la descripcion que contiene el texto introducido
+
+    Arg:
+        ficha: Diccionario de una ciudad con sus días de prevision
+        texto: Fragmento de la descripcion que queremos buscar
+
+    Returns:
+        Una tupla con un booleano y una lista de días encontrados
+    """
+
+    encontrados = []
+
+    # recorrer los dias
+    for dia in ficha["dias"]:
+
+        # Comprobar si contiene el texto
+        if texto.lower() in dia["tiempo"].lower():
+            encontrados.append(dia)
+
+    # comprobar si hay resultados
+    hay_resultados = len(encontrados) > 0
+
+    return hay_resultados, encontrados
+
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
     """
