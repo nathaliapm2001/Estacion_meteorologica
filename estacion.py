@@ -1,6 +1,5 @@
 #importaciones 
 import requests
-import requests
 import matplotlib.pyplot as plt
 
 #Constantes del programa
@@ -114,7 +113,7 @@ def descargar_prevision(latitud, longitud):
     Consulta la prevision meteorlogia de unas coordenadas dadas
 
     Arg:
-        lalitud: Latitud de la ciudad
+        lalitud: latitud de la ciudad
         longitud: longitud de la ciudad
 
     Returns:
@@ -365,7 +364,7 @@ def buscar_dias(ficha, texto):
 
     return hay_resultados, encontrados
 
-#Funcion para asignar un color segun temperatura
+#Funcion de asignar un color segun temperatura
 def color_temperatura(temperatura):
     """
     Asigna un color segun el valor de la temperatura
@@ -387,6 +386,124 @@ def color_temperatura(temperatura):
         return "green"
     else:
         return "deepskyblue"
+
+# Funcion para crear el grafico comparativo
+def grafico_comparativo(ciudades):
+    """
+    Crea un gráfico de barras con la temperatura media de cada ciudad
+
+    Arg:
+        ciudades: Lista de fichas meteorologicas de las ciudades
+
+    Returns:
+        None
+    """
+
+    # ordenar las ciudades por temperatura media
+    ciudades_ordenadas = ranking(ciudades)
+
+    # crear las listas para el grafico
+    nombres = []
+    medias = []
+    colores = []
+
+    # recorrer las ciudades ordenadas
+    for ficha in ciudades_ordenadas:
+
+        # obtener la temperatura media
+        media = temperatura_media(ficha)
+
+        # guardar los datos en las listas
+        nombres.append(ficha["nombre"])
+        medias.append(media)
+        colores.append(color_temperatura(media))
+
+    # crear la figura del grafico
+    plt.figure(figsize=(10, 5))
+
+    # dibujar las barras
+    plt.bar(nombres, medias, color=colores)
+
+    # añadir titulo y etiquetas
+    plt.title("Temperatura media semanal por ciudad")
+    plt.ylabel("Temperatura media (°C)")
+    plt.xlabel("Ciudades")
+
+    # inclinar los nombres de las ciudades
+    plt.xticks(rotation=20, ha="right")
+
+    # ajustar los espacios del grafico
+    plt.tight_layout()
+
+    # guardar el grafico como imagen
+    plt.savefig("comparativa.png")
+
+# Funcion para crear el grafico de detalle
+def grafico_detalle(ficha):
+    """
+    Crea un grafico con las temperaturas y la lluvia de una ciudad
+
+    Arg:
+        ficha: Diccionario de la ciudad con sus días de prevision
+
+    Returns:
+        None
+    """
+
+    # crear listas para el grafico
+    fechas = []
+    maximas = []
+    minimas = []
+    lluvias = []
+
+    # recorrer los dias de la ficha
+    for dia in ficha["dias"]:
+
+        fechas.append(dia["fecha"][:5])
+        maximas.append(dia["tmax"])
+        minimas.append(dia["tmin"])
+        lluvias.append(dia["lluvia"])
+
+    # desempaquetar las coordenadas
+    latitud, longitud = ficha["coordenadas"]
+
+    # crear la figura y el eje de temperaturas
+    figura, eje_temp = plt.subplots(figsize=(11, 6))
+
+    # crear un segundo eje para la lluvia
+    eje_lluvia = eje_temp.twinx()
+
+    # dibujar las temperaturas maximas y minimas
+    eje_temp.plot(fechas, maximas, color="red",
+                  marker="o", label="Maxima")
+
+    eje_temp.plot(fechas, minimas, color="blue",
+                  marker="o", label="Minima")
+
+    # dibujar las barras de lluvia
+    eje_lluvia.bar(fechas, lluvias, color="deepskyblue",
+                   alpha=0.3, label="Lluvia")
+
+    # configurar las etiquetas de los ejes
+    eje_temp.set_xlabel("Fecha")
+    eje_temp.set_ylabel("Temperatura (°C)")
+    eje_lluvia.set_ylabel("Lluvia (mm)")
+    eje_lluvia.set_ylim(bottom=0)
+
+    # añadir el titulo del grafico
+    eje_temp.set_title(
+        f"{ficha['nombre']} - {ficha['region']}, {ficha['pais']}\n"
+        f"Latitud: {latitud} | Longitud: {longitud}"
+    )
+
+    # mostrar la leyenda
+    figura.legend(loc="lower center", ncol=3)
+
+    # ajustar los espacios del grafico
+    figura.tight_layout(rect=(0, 0.08, 1, 1))
+
+    # guardar el grafico como imagen
+    plt.savefig(f"detalle_{ficha['nombre']}.png")
 
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
@@ -602,7 +719,7 @@ def mostrar_resultados(ciudades, no_encontradas):
      no_encontradas: lista de ciudades no obtenidas
 
     Returns:
-        None
+        La ficha de la ciudad más cálida o None si no hay ciudades
     """
 
     # mostrar las ciudades no encontradas
@@ -631,10 +748,18 @@ def mostrar_resultados(ciudades, no_encontradas):
     # mostrar las fechas agrupadas segun el tiempo
     mostrar_agrupacion(ciudad_calida)
 
+    return ciudad_calida
+
 # Funcion principal del programa
 def main():
     """
     Controla la ejecución del programa
+
+    Arg:
+        None
+
+    Returns:
+        None
 
     """
 
@@ -642,7 +767,18 @@ def main():
 
     ciudades, no_encontradas = obtener_fichas(nombres_ciudades)
 
-    mostrar_resultados(ciudades, no_encontradas)
+    ciudad_calida = mostrar_resultados(ciudades, no_encontradas)
+
+    # comprobar que tenemos datos
+    if ciudad_calida is not None:
+
+        # generar las graficas
+        grafico_comparativo(ciudades)
+        grafico_detalle(ciudad_calida)
+
+        # mostrar las graficas
+        plt.show()
+
 
 # MENU 
 if __name__ == "__main__":
