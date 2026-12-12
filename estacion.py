@@ -289,33 +289,47 @@ def dia_mas_lluvioso(ficha):
 
     return fecha, lluvia
 
-
+#Funcion 
 
 
 # MENU 
 if __name__ == "__main__":
 
-    ciudad_encontrada = buscar_ciudad("madrid")
+   # ciudad_encontrada = buscar_ciudad("madrid")
 
-    if ciudad_encontrada is not None:
-        prevision = descargar_prevision(
-            ciudad_encontrada["latitude"],
-            ciudad_encontrada["longitude"]
-        )
+    #if ciudad_encontrada is not None:
+        #prevision = descargar_prevision(
+       #     ciudad_encontrada["latitude"],
+         #   ciudad_encontrada["longitude"]
+        #)
 
-        if prevision is not None:
-            ficha = construir_ficha(ciudad_encontrada, prevision)
+        #if prevision is not None:
+          #  ficha = construir_ficha(ciudad_encontrada, prevision)
 
-            print("Temperatura media:", temperatura_media(ficha), "°C")
+           # print("Temperatura media:", temperatura_media(ficha), "°C")
 
-            minima, maxima = extremos_semana(ficha)
-            print("Mínima de la semana:", minima, "°C")
-            print("Máxima de la semana:", maxima, "°C")
-            print("Lluvia total:", lluvia_total(ficha), "mm")
+            #minima, maxima = extremos_semana(ficha)
+            #print("Mínima de la semana:", minima, "°C")
+            #print("Máxima de la semana:", maxima, "°C")
+            #print("Lluvia total:", lluvia_total(ficha), "mm")
 
-            for dia in ficha["dias"]:
-                print(dia)
-        else:
-            print("Error no se ha podido descargar la previsións")
-    else:
-        print("error no se ha podido localizar Madrid")
+            #for dia in ficha["dias"]:
+         #       print(dia)
+        #else:
+          #  print("Error no se ha podido descargar la previsións")
+    #else:
+     #   print("error no se ha podido localizar Madrid")
+
+    texto_usuario = input("Añade ciudades separadas por comas: ")
+    ciudades_adicionales = normalizar_ciudades(texto_usuario)
+
+    print("Ciudades adicionales:", ciudades_adicionales)
+
+    nombres_ciudades = combinar_ciudades(
+        CIUDADES_INICIALES, ciudades_adicionales, MAX_CIUDADES
+    )
+
+    print("Ciudades que consultaremos:", nombres_ciudades)
+    
+    ciudades = []
+    no_encontradas = []
