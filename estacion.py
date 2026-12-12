@@ -317,6 +317,25 @@ def agrupar_por_tiempo(ficha):
 
     return grupos
 
+#Funcion para ordenar las ciudad por temperatura media
+def ranking(ciudades):
+    """
+    Ordena las ciudades de mayor a menor temperatura media
+
+    Arg:
+        ciudades: lista de fichas de las ciudades
+
+    Returns:
+        Una nueva lista de ciudades ordenadas por temperatura media
+    """
+    ciudades_ordenadas = sorted(
+        ciudades,
+        key=temperatura_media,
+        reverse=True
+    )
+
+    return ciudades_ordenadas
+
 #Funcion para pedir ciudades la usuario
 def pedir_ciudades():
     """
