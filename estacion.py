@@ -432,8 +432,8 @@ def mostrar_resultados(ciudades, no_encontradas):
 
         minima, maxima = extremos_semana(ficha)
 
-        print("Mínima:", minima, "°C")
-        print("Máxima:", maxima, "°C")
+        print("Minima:", minima, "°C")
+        print("Maxima:", maxima, "°C")
         print("Lluvia total:", lluvia_total(ficha), "mm")
 
         fecha, lluvia = dia_mas_lluvioso(ficha)
@@ -441,8 +441,27 @@ def mostrar_resultados(ciudades, no_encontradas):
         print("Día más lluvioso:", fecha, "-", lluvia, "mm")
         print("<----------------------------------------->")
 
-    print("Ciudades obtenidas:", len(ciudades))
-    print("Ciudades no encontradas:", no_encontradas)
+    print("Ciudades obtenidas: ", len(ciudades))
+    print("Ciudades no encontradas: ", no_encontradas)
+
+    # bbtener el ranking de ciudades
+    ciudades_ordenadas = ranking(ciudades)
+
+    print("\nRANKING DE TEMPERATURAS")
+
+    for ficha in ciudades_ordenadas:
+        print(ficha["nombre"], temperatura_media(ficha), "°C")
+
+    # obtener la ciudad mas calida
+    ciudad_calida = ciudades_ordenadas[0]
+
+    # agrupar las fechas segun el tiempo
+    grupos = agrupar_por_tiempo(ciudad_calida)
+
+    print("\nTiempo en", ciudad_calida["nombre"])
+
+    for tiempo in grupos:
+        print(tiempo, grupos[tiempo])
 
 # Funcion principal del programa
 def main():
